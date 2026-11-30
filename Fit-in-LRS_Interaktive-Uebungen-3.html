@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit in … LRS – Interaktive Übungen</title>
+<meta name="author" content="Ulrich Schmalz">
+<style>
+:root { --teal:#1F4E5F; --orange:#C8642A; --dorange:#A44D1B; --ink:#1D2A30; --soft:#3E5159; --bg:#F7F5F0; --card:#FFFFFF; --pale:#EAF2F4; --peach:#F6E2D4; --ok:#2E6B3A; --okbg:#E3F1E5; --no:#8C2F2F; --nobg:#F7E3E3; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Source Sans 3", "Segoe UI", Calibri, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height:1.5; }
+header { background: var(--teal); color:#fff; padding: 28px 24px 22px; }
+header .wrap { max-width: 980px; margin: 0 auto; }
+header .series { font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#F0A878; font-size:14px; }
+header h1 { margin:4px 0 6px; font-size: 34px; }
+header p { margin:0; color:#CFE2E7; }
+nav { position: sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #d5dee0; }
+nav .wrap { max-width:980px; margin:0 auto; display:flex; flex-wrap:wrap; gap:6px; padding:10px 24px; }
+nav button { border:1px solid #c9d6da; background:#fff; color:var(--teal); border-radius:999px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; }
+nav button.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+main { max-width:980px; margin:0 auto; padding: 24px; }
+section.ex { display:none; }
+section.ex.show { display:block; }
+h2 { color: var(--teal); margin: 0 0 4px; font-size: 26px; }
+.kicker { color: var(--dorange); font-weight:700; text-transform:uppercase; letter-spacing:.08em; font-size:13px; }
+.intro { color: var(--soft); margin: 6px 0 18px; }
+.item { background: var(--card); border-radius:12px; padding:16px 18px; margin-bottom:12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.item .q { font-weight:600; margin-bottom:10px; }
+.opts { display:flex; flex-wrap:wrap; gap:8px; }
+.opts button { border:1.5px solid #c9d6da; background:#fff; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; text-align:left; color:var(--ink); }
+.opts button:hover:not(:disabled) { border-color: var(--teal); }
+.opts.col { flex-direction:column; }
+.opts button.right { background: var(--okbg); border-color: var(--ok); color: var(--ok); font-weight:600; }
+.opts button.wrong { background: var(--nobg); border-color: var(--no); color: var(--no); }
+.opts button:disabled { cursor:default; }
+.fb { margin-top:10px; padding:10px 12px; border-radius:8px; display:none; font-size:15px; }
+.fb.show { display:block; }
+.fb.ok { background: var(--okbg); color:#1f4a28; }
+.fb.no { background: var(--nobg); color:#5e1f1f; }
+.nr { display:inline-block; background: var(--teal); color:#fff; border-radius:6px; padding:0 7px; font-size:13px; font-weight:700; margin-right:6px; }
+.bar { display:flex; align-items:center; gap:14px; flex-wrap:wrap; background: var(--pale); border-radius:12px; padding:12px 16px; margin: 6px 0 18px; }
+.bar .score { font-weight:700; color: var(--teal); font-size:18px; }
+.bar button { border:0; background: var(--orange); color:#1D2A30; font-weight:700; border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; }
+.pupil { font-family: Georgia, "DejaVu Serif", serif; background:#fffdf7; border:1px dashed #a6b4b8; border-radius:8px; padding:12px 14px; margin-bottom:14px; line-height:1.8; }
+.pupil mark { background: #FBE3D2; padding: 0 3px; border-radius:3px; }
+.calc { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:10px; margin:10px 0; }
+.calc label { font-size:14px; color: var(--soft); display:block; }
+.calc input { width:100%; font:inherit; padding:7px 9px; border:1.5px solid #c9d6da; border-radius:8px; }
+.check { border:0; background: var(--teal); color:#fff; font:inherit; font-weight:600; padding:8px 14px; border-radius:8px; cursor:pointer; }
+.legend { font-size:14px; color: var(--soft); background:#fff; border-radius:10px; padding:10px 14px; margin-bottom:14px; }
+footer { max-width:980px; margin: 0 auto; padding: 10px 24px 40px; color:#5B6D73; font-size:13px; }
+@media (max-width:600px) { header h1 { font-size:26px; } main { padding:16px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="series">Fit in …</div>
+<h1>LRS – Interaktive Übungen</h1>
+<p>Grundlage: VwV „Kinder und Jugendliche mit besonderem Förderbedarf und Behinderungen“ vom 22.08.2008 (Baden-Württemberg). Sofortige Rückmeldung, keine Datenspeicherung.</p>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main id="main"></main>
+<footer>© Ulrich Schmalz, November 2026 · Begleitmaterial zum Lehrgang „Fit in … LRS“. Alle Fälle sind fiktiv. Rechtliche Hinweise ersetzen nicht die Prüfung des amtlichen Wortlauts (K. u. U. 2008, S. 149 ff.).</footer>
+
+<script>
+const EX = [
+ { id:"vwv", title:"1 · VwV-Quiz", kicker:"Kapitel VwV · Modul 2",
+   intro:"Wählen Sie jeweils die zutreffende Antwort. Die Rückmeldung nennt die Ziffer der VwV.",
+   type:"mc", items:[
+   {q:"Ab wann liegen nach der VwV „Schwierigkeiten im Lesen oder Rechtschreiben“ vor?", o:["nach einem mangelhaften Diktat","wenn die Leistungen über längere Zeit – in der Regel etwa ein halbes Jahr – schlechter als „ausreichend“ sind","erst mit ärztlicher Diagnose","bei mehr als 20 Fehlern in einem Diktat"], a:1, nr:"2.3.2", e:"Maßstab ist eine anhaltende Leistung unter „ausreichend“, in der Regel etwa ein halbes Jahr."},
+   {q:"Wer beschließt die Fördermaßnahmen?", o:["die Deutschlehrkraft","die Eltern","die Klassenkonferenz","das Staatliche Schulamt"], a:2, nr:"2.1", e:"Die Klassenkonferenz beschließt auf der Grundlage diagnosegeleiteter Förderplanung."},
+   {q:"Wer leitet das gestufte pädagogische Verfahren ein?", o:["die Klassenlehrkraft im Einvernehmen mit der Schulleitung","die Schulpsychologische Beratungsstelle","die Eltern mit einem Antrag","die Fachschaft Deutsch"], a:0, nr:"2.1", e:"Die Klassenlehrkraft leitet das Verfahren im Einvernehmen mit der Schulleitung ein."},
+   {q:"Ist ein ärztliches Gutachten Voraussetzung für einen Nachteilsausgleich?", o:["ja, immer","nein","nur in Fremdsprachen","nur ab Klasse 5"], a:1, nr:"2.3.1", e:"Die Konferenz entscheidet im Einzelfall; ein Attest ist nicht zwingend erforderlich."},
+   {q:"Klasse 5, Geschichte: Wie wird die Rechtschreibung eines Kindes mit festgestellten Schwierigkeiten behandelt?", o:["wie bei allen anderen","halb gewichtet","sie wird nicht bewertet","nur in Klassenarbeiten bewertet"], a:2, nr:"2.3.2", e:"Bis Klasse 6 wird die Rechtschreibung in den übrigen Fächern nicht bewertet."},
+   {q:"Wird ein Nachteilsausgleich im Zeugnis vermerkt?", o:["ja, unter „Bemerkungen“","nein","nur im Abschlusszeugnis","nur auf Wunsch der Fachlehrkraft"], a:1, nr:"2.3.1", e:"Maßnahmen des Nachteilsausgleichs werden nicht im Zeugnis vermerkt."},
+   {q:"Was gilt für die zurückhaltende Gewichtung im Zeugnis?", o:["kein Vermerk","Vermerk unter „Bemerkungen“; mit Zustimmung der Eltern kann bei pädagogischer Begründung darauf verzichtet werden","Vermerk ist immer Pflicht","Vermerk nur in der Halbjahresinformation"], a:1, nr:"2.3.2", e:"Die Gewichtung wird unter „Bemerkungen“ vermerkt; ein Verzicht ist mit Zustimmung der Eltern möglich."},
+   {q:"Was gilt ab Klasse 7 für Ausnahmen bei der Bewertung von Lesen und Rechtschreiben?", o:["keine Ausnahmen mehr","dieselben Regeln wie bis Klasse 6","nur in besonders begründeten Fällen, z. B. bei ärztlich festgestellter Teilleistungsstörung oder komplexen Ursachen","nur mit Genehmigung des Kultusministeriums"], a:2, nr:"2.3.2", e:"Ab Klasse 7 nur in besonders begründeten Ausnahmefällen; Nachteilsausgleich bleibt möglich."},
+   {q:"Was gilt in den Jahrgangsstufen des Gymnasiums?", o:["zurückhaltende Gewichtung wie bisher","keine Ausnahmen von den verbindlichen Anforderungen; Nachteilsausgleich bleibt möglich","weder Gewichtung noch Nachteilsausgleich","nur mündliche Prüfungen"], a:1, nr:"2.3.2 · 2.3.1", e:"Keine Abweichung von den Anforderungen (kein Notenschutz), aber Nachteilsausgleich – in der Oberstufe nach Rücksprache mit dem Fach- bzw. Abiturreferat am RP."},
+   {q:"Dürfen Befunde der Jugendhilfe in die Konferenz einbezogen werden?", o:["immer","nur mit Zustimmung der Eltern","nie","nur, wenn die Schulleitung zustimmt"], a:1, nr:"1", e:"Befunde der Jugendhilfe werden nur mit Zustimmung der Eltern einbezogen."},
+   {q:"Ein Schüler wechselt die Schule. Welche Informationen über seine Schwierigkeiten werden weitergegeben?", o:["der gesamte Förderordner","keine","nur so viel, wie die aufnehmende Schule für ihre Aufgaben benötigt","nur die Zeugnisnoten"], a:2, nr:"2.3.2", e:"Weitergabe nur, soweit die aufnehmende Schule die Informationen für ihre Aufgaben braucht."},
+   {q:"In welchen Fächern kann bis Klasse 6 die Lese-/Rechtschreibleistung zurückhaltend gewichtet werden?", o:["nur in Deutsch","in Deutsch und Fremdsprache","in allen Fächern","nur in den Fremdsprachen"], a:1, nr:"2.3.2", e:"Die VwV nennt Deutsch und Fremdsprache; in den übrigen Fächern wird Rechtschreibung nicht bewertet."}
+ ]},
+ { id:"nta", title:"2 · NTA oder Gewichtung?", kicker:"Modul 2 · Übung 0",
+   intro:"Ordnen Sie jede Maßnahme ein: Nachteilsausgleich (Nr. 2.3.1), zurückhaltende Gewichtung (Nr. 2.3.2) oder nicht zulässig.",
+   type:"cat", cats:["Nachteilsausgleich","Gewichtung","nicht zulässig"], items:[
+   {q:"15 Minuten mehr Arbeitszeit in einer Klassenarbeit (Kl. 8), Beschluss der Klassenkonferenz", a:0, nr:"2.3.1", e:"Angepasste Arbeitszeit ist ein klassischer Nachteilsausgleich."},
+   {q:"Laptop für längere Texte (Kl. 9), Beschluss der Klassenkonferenz", a:0, nr:"2.3.1", e:"Technisches Hilfsmittel – Nachteilsausgleich, kein Zeugnisvermerk."},
+   {q:"Rechtschreibung im Deutschdiktat (Kl. 5) fließt geringer in die Note ein", a:1, nr:"2.3.2", e:"Zurückhaltende Gewichtung bis Klasse 6."},
+   {q:"Rechtschreibaufgabe wird für ein Kind (Kl. 6) gekürzt bzw. ersetzt", a:1, nr:"2.3.2", e:"Die VwV nennt andere oder kürzere Rechtschreibaufgaben ausdrücklich bei den Besonderheiten bis Klasse 6."},
+   {q:"Aufgabenblatt in größerer Schrift, klar gegliedert", a:0, nr:"2.3.1", e:"Didaktisch-methodische Hilfe – Nachteilsausgleich."},
+   {q:"Rechtschreibfehler in der Abitur-Deutschklausur werden nicht bewertet", a:2, nr:"2.3.2", e:"In den Jahrgangsstufen sind Abweichungen von den Anforderungen nicht möglich."},
+   {q:"Eine Fachlehrkraft (Kl. 8) entscheidet allein, die Rechtschreibung nicht mehr zu bewerten", a:2, nr:"2.3.1 · 2.3.2", e:"Die Klassenkonferenz entscheidet; ab Kl. 7 nur im besonders begründeten Fall."},
+   {q:"Schriftliche Erläuterung der Rechtschreibentwicklung neben der Note (Kl. 5)", a:1, nr:"2.3.2", e:"Gehört zu den Besonderheiten der Bewertung bis Klasse 6."},
+   {q:"Mündliche Leistungen in Englisch stärker gewichtet; schriftliche behalten ausreichendes Gewicht", a:0, nr:"2.3.1", e:"Veränderte Gewichtung der Leistungsarten ist Nachteilsausgleich, solange jede Art ausreichend Gewicht behält."},
+   {q:"Klassenarbeit in Englisch (Kl. 9) mit deutlich leichteren Aufgaben für ein Kind mit LRS", a:2, nr:"2.3.1", e:"Die Anforderungen in der Sache dürfen nicht für Einzelne herabgesetzt werden."}
+ ]},
+ { id:"stufe", title:"3 · Was gilt in welcher Klasse?", kicker:"Modul 2 · Fallwerkstatt",
+   intro:"Ist die Maßnahme nach der VwV zulässig?",
+   type:"cat", cats:["zulässig","nicht zulässig"], items:[
+   {q:"Kl. 5: Klassenkonferenz beschließt zurückhaltende Gewichtung der Rechtschreibung im Englisch-Vokabeltest", a:0, nr:"2.3.2", e:"Bis Klasse 6 in Deutsch und Fremdsprache möglich."},
+   {q:"Kl. 7: Die Gewichtung aus Kl. 6 läuft ohne neue Begründung einfach weiter", a:1, nr:"2.3.2", e:"Ab Klasse 7 braucht es einen besonders begründeten Fall und einen Beschluss."},
+   {q:"Kl. 8: Ärztlich festgestellte Rechtschreibstörung; Klassenkonferenz beschließt Gewichtung", a:0, nr:"2.3.2", e:"Ärztlich festgestellte Teilleistungsstörung ist eine der Begründungen für den besonders begründeten Fall."},
+   {q:"Kl. 9: Zeitverlängerung für Klassenarbeiten per Konferenzbeschluss", a:0, nr:"2.3.1", e:"Nachteilsausgleich ist in allen Klassen möglich."},
+   {q:"J1: Rechtschreibung in Deutschklausuren zurückhaltend gewichtet", a:1, nr:"2.3.2", e:"In den Jahrgangsstufen keine Ausnahmen von den Anforderungen."},
+   {q:"J2: Zeitverlängerung für Klausuren per Beschluss der Jahrgangsstufenkonferenz", a:0, nr:"2.3.1", e:"Nachteilsausgleich bleibt möglich. Für Kursstufe und Abitur: Rücksprache mit Fach- bzw. Abiturreferat am RP auf dem Dienstweg, Anbahnung ab Klasse 10, Förderdokumentation und aktuelle Testungen (ZSL-Masterfolien)."},
+   {q:"Kl. 6: Verzicht auf die Zeugnisbemerkung mit Zustimmung der Eltern, pädagogisch begründet", a:0, nr:"2.3.2", e:"Ausdrücklich vorgesehen."},
+   {q:"Realschule Kl. 10 (Abschlussklasse): zurückhaltende Gewichtung der Rechtschreibung", a:1, nr:"2.3.2", e:"In Abschlussklassen sind Ausnahmen von den Anforderungen nicht mehr möglich."}
+ ]},
+ { id:"ebenen", title:"4 · Fehlerebenen A–E", kicker:"Modul 3 · Übung 3",
+   intro:"Ordnen Sie die markierten Fehler aus Mias Text der passenden Ebene zu.",
+   pupil:"Am Wochenende sind wir an den Bodensee <mark>gefaren</mark>. Mein Bruder wollte unbedingt mit dem <mark>Schif</mark> fahren, aber es hat geregnet. Wir haben <mark>dan</mark> im Museum die alten <mark>Pfalbauten</mark> angeschaut. Das war <mark>intresant</mark>, weil man sehen konnte wie die Menschen <mark>früer</mark> gelebt haben. … mein Vater hat gesagt <mark>das</mark> wir nächstes <mark>jahr</mark> wieder kommen. … ich war am <mark>ende</mark> ganz müde von dem vielen <mark>laufen</mark>.",
+   legend:"A Lautebene (nicht lautgetreu) · B Silbe/Regel (Schärfung, Dehnung, silbentrennendes h) · C Morphem · D Merkschreibung · E Grammatik/Syntax (Groß-/Kleinschreibung, das/dass, Komma)",
+   type:"cat", cats:["A","B","C","D","E"], items:[
+   {q:"gefaren → gefahren", a:[3], e:"Dehnungs-h als Merkschreibung (Wortfamilie fahren)."},
+   {q:"Schif → Schiff", a:[1,2], e:"Schärfung, erschließbar durch Verlängern (Schif-fe) – Silbe/Regel bzw. Stammprinzip."},
+   {q:"dan → dann", a:[1,3], e:"Funktionswort mit Doppelkonsonant – Regel bzw. häufiges Merkwort."},
+   {q:"Pfalbauten → Pfahlbauten", a:[3,2], e:"Dehnungs-h im Stamm Pfahl – Merkschreibung, Morphemgrenze beachten."},
+   {q:"intresant → interessant", a:[0], e:"Silbe ausgelassen – nicht lautgetreu zur Normaussprache (zusätzlich ss)."},
+   {q:"früer → früher", a:[1], e:"Silbentrennendes h (frü-her)."},
+   {q:"das → dass", a:[4], e:"Konjunktion – Ersatzprobe mit dieses/welches nicht möglich."},
+   {q:"jahr → Jahr", a:[4], e:"Kern der Nominalgruppe „nächstes Jahr“."},
+   {q:"ende → Ende", a:[4], e:"Nominalgruppe „am (an dem) Ende“."},
+   {q:"laufen → Laufen", a:[4], e:"Nominalisierung: „von dem vielen Laufen“."}
+ ]},
+ { id:"lesen", title:"5 · Lautleseprotokoll", kicker:"Modul 3 · Übung 4",
+   intro:"Berechnen Sie die korrekt gelesenen Wörter pro Minute (WKPM = gelesene Wörter − nicht korrigierte Fehler) und die Fehlerquote in Prozent (Fehler : gelesene Wörter × 100, eine Nachkommastelle). Selbstkorrekturen zählen nicht als Fehler.",
+   type:"calc", items:[
+   {name:"Tim, Kl. 7", w:81, f:7, sk:2, e:"Silbenweises Lesen, Wortenden werden geraten: Worterkennung noch nicht automatisiert. Lautlese-Tandem, Silben- und Morphemgliederung langer Wörter."},
+   {name:"Ayla, Kl. 6", w:112, f:2, sk:1, e:"Flüssig und genau – im Bereich des BiSS-Orientierungsziels (ca. 100 Wörter/Min., höchstens 2 sinnentstellende Fehler auf 100 Wörter). Kein Förderbedarf in der Leseflüssigkeit erkennbar."},
+   {name:"Jonas, Kl. 5", w:58, f:9, sk:0, e:"Langsam und ungenau: Entschlüsselung selbst ist unsicher. Lautebene prüfen (Fehleranalyse), systematische Phonics-Förderung plus Lautlese-Tandem; Lernstand dokumentieren (VwV Nr. 2.1)."}
+ ]},
+ { id:"englisch", title:"6 · Englisch-Fehler", kicker:"Modul 6 · Übung 7",
+   intro:"Lukas (Kl. 7): „Last weekend I wos at my frend’s house. We plaid football in the gardn and his dog runned after the bal. Then we wached a film about a nite who fites a dragon. It was very exiting. I want to by the DVD.“ – Ist der Fehler LRS-typisch (lautorientiert, Muster) oder lernertypisch (Grammatik, Übergeneralisierung)?",
+   type:"cat", cats:["LRS-typisch","lernertypisch"], items:[
+   {q:"wos (was)", a:0, e:"Schreibt die gehörte Lautung."},
+   {q:"frend (friend)", a:0, e:"Unregelmäßige Vokalschreibung ie."},
+   {q:"plaid (played)", a:0, e:"Morphem -ed nicht erkannt, lautlich plausibel."},
+   {q:"gardn (garden)", a:0, e:"Unbetonte Silbe ausgelassen (Vokalreduktion)."},
+   {q:"runned (ran)", a:1, e:"Übergeneralisierung der Vergangenheitsregel – ein Grammatikfehler, kein Rechtschreibfehler."},
+   {q:"bal (ball)", a:0, e:"Muster -ll nach kurzem Vokal."},
+   {q:"wached (watched)", a:0, e:"Muster -tch nach kurzem Vokal."},
+   {q:"nite (knight)", a:0, e:"Stumme Buchstaben kn-, -igh-."},
+   {q:"fites (fights)", a:0, e:"Muster -igh-."},
+   {q:"by (buy)", a:0, e:"Homophon – die Bedeutung bestimmt die Schreibung."}
+ ]},
+ { id:"smart", title:"7 · SMART-Check", kicker:"Modul 7 · Übung 8",
+   intro:"Ist das Förderziel überprüfbar (SMART) formuliert?",
+   type:"cat", cats:["SMART","nicht SMART"], items:[
+   {q:"„Lea soll ordentlicher schreiben.“", a:1, e:"Weder messbar noch terminiert."},
+   {q:"„Bis zu den Osterferien liest Noah einen geübten Sachtext mit mindestens 90 korrekt gelesenen Wörtern pro Minute (Ausgangswert 64).“", a:0, e:"Spezifisch, messbar, terminiert, mit Ausgangswert."},
+   {q:"„Emre soll Vokabeln besser lernen.“", a:1, e:"Was heißt „besser“? Woran wird es gemessen?"},
+   {q:"„Mia schreibt im Kontrolldiktat (20 Zielwörter mit Doppelkonsonant) nach acht Wochen mindestens 16 richtig.“", a:0, e:"Klarer Maßstab, klarer Zeitraum."},
+   {q:"„Tim soll mehr lesen.“", a:1, e:"Keine Messgröße, kein Zeitpunkt."},
+   {q:"„Ben bestimmt nach vier Wochen 8 von 10 lateinischen Verbformen richtig (Stamm – Tempuszeichen – Endung).“", a:0, e:"Messbar und terminiert."},
+   {q:"„Sophie verbessert ihre Klausuren.“", a:1, e:"Zu allgemein – woran erkennt man die Verbesserung?"},
+   {q:"„Lea schreibt bis 31.01. in einem 10-Minuten-Diktat so, dass mindestens 95 % der Wörter eindeutig lesbar sind.“", a:0, e:"Messbar (95 %), terminiert, auf ein Verfahren bezogen."}
+ ]},
+ { id:"haus", title:"9 · Silbenhäuschen: Baumuster", kicker:"Modul 4.2 · Übung 4a",
+   intro:"Bestimmen Sie das Baumuster nach Müller/Bangel: I offene Hauptsilbe · II geschlossene Hauptsilbe · III Silbengelenk · IV h im ersten Zimmer des Anbaus · V Dehnungs-h.",
+   type:"cat", cats:["I","II","III","IV","V"], items:[
+   {q:"Wiese", a:0, e:"Offene Silbe, langes i → ie."},
+   {q:"Mappe", a:2, e:"Kurzer Vokal, nur ein p hörbar → Silbengelenk pp."},
+   {q:"Ruhe", a:3, e:"Der Anbau beginnt sonst mit Vokal → stummes h."},
+   {q:"Zähne", a:4, e:"Anbau beginnt mit n; Dehnungs-h ist Merkschreibung."},
+   {q:"Kerze", a:1, e:"r schließt die Silbe – zwei verschiedene Konsonanten, keine Verdopplung."},
+   {q:"Decke", a:2, e:"Silbengelenk; statt kk steht ck."},
+   {q:"Füße", a:0, e:"Offene Silbe, langes ü, stimmloses s → ß."},
+   {q:"Tasse", a:2, e:"Silbengelenk, stimmloses s → ss."},
+   {q:"fahren", a:4, e:"Anbau beginnt mit r; Dehnungs-h."},
+   {q:"Winter", a:1, e:"n schließt die Silbe; kurzes i ohne e."}
+ ]},
+ { id:"ki", title:"8 · KI rechtssicher?", kicker:"Modul 10 · Übung 9",
+   intro:"Ordnen Sie jede Situation auf der LRS-KI-Ampel ein. Grundlage: VwV vom 22.08.2008, DSGVO, KI-Verordnung, KMK-Handlungsempfehlung KI.",
+   type:"cat", cats:["Grün","Gelb","Rot"], items:[
+   {q:"In telli wird eine Wortliste mit 15 Wörtern zur Verlängerungsprobe erstellt.", a:0, e:"Keine personenbezogenen Daten; die Lehrkraft prüft die Wörter."},
+   {q:"Das ärztliche Gutachten eines Schülers wird in einen frei verfügbaren Chatbot kopiert.", a:2, e:"Gesundheitsdaten (Art. 9 DSGVO) gehören in kein KI-Werkzeug – schon gar nicht in ein nicht freigegebenes."},
+   {q:"Ein anonymisierter Schülertext wird in F13 nach Fehlerkategorien vorsortiert; die Lehrkraft prüft.", a:1, e:"Möglich mit landesseitigem Werkzeug und ohne Personenbezug – das Ergebnis ist nur ein Vorschlag."},
+   {q:"Die KI soll entscheiden, ob ein Kind Zeitverlängerung bekommt.", a:2, e:"Über Nachteilsausgleich entscheidet die Klassenkonferenz (VwV Nr. 2.3.1)."},
+   {q:"Ein Sachtext wird mit KI in Silben gegliedert und mit Zwischenüberschriften versehen.", a:0, e:"Barrierearme Aufbereitung ohne Personenbezug – typischer Nutzen."},
+   {q:"Die KI benotet Diktate; die Noten werden ungeprüft übernommen.", a:2, e:"Leistungsbewertung ist pädagogisch und hoheitlich (KMK; Art. 22 DSGVO)."},
+   {q:"Ein Förderplan-Entwurf wird aus einem anonymisierten Profil erstellt und vor der Konferenz überarbeitet.", a:0, e:"Entwurf ohne Personenbezug; die Klassenkonferenz beschließt (VwV Nr. 2.1)."},
+   {q:"KI-Feedback-Entwürfe zu anonymisierten Schülertexten, die die Lehrkraft vor der Weitergabe prüft.", a:1, e:"Unterstützung bei Rückmeldungen ist möglich; Verantwortung und Bewertung bleiben bei der Lehrkraft."},
+   {q:"Die Klassenliste mit Namen und LRS-Vermerken wird in einen privaten KI-Account hochgeladen.", a:2, e:"Personenbezogene Daten und Gesundheitsdaten in einem privaten Konto – unzulässig."},
+   {q:"Eine Elternbrief-Vorlage zum Ablauf der LRS-Förderung wird mit Platzhaltern erstellt.", a:0, e:"Keine personenbezogenen Daten; Inhalte mit der VwV abgleichen."}
+ ]},
+ { id:"kis", title:"10 · KI in Schülerhand", kicker:"Modul 10 · Übung 10",
+   intro:"Schülerinnen und Schüler üben selbst mit KI. Grün, Gelb oder Rot? Grundlage: VwV Nr. 2.3.1/2.3.2, § 8 Abs. 6 NVO, DSGVO, KI-Verordnung.",
+   type:"cat", cats:["Grün","Gelb","Rot"], items:[
+   {q:"Ein Kind übt zehn Minuten mit dem telli-Lernszenario „Silbenhäuschen-Coach“, das Hinweise statt Lösungen gibt.", a:0, e:"Landesseitiges Werkzeug, feste Regeln, passend zum Förderplan."},
+   {q:"Alle Kinder sollen für eine Hausaufgabe ein privates Konto bei einem kommerziellen Chatbot anlegen.", a:2, e:"Private Konten dürfen nicht verpflichtend sein (Datenschutz, Altersgrenzen und Nutzungsbedingungen der Anbieter)."},
+   {q:"Die Klassenkonferenz beschließt: Im Englisch-Test werden einem Schüler die Aufgabenstellungen vorgelesen.", a:0, e:"Nachteilsausgleich durch technisches Hilfsmittel (VwV Nr. 2.3.1); die geprüfte Leistung bleibt unverändert."},
+   {q:"Im Diktat darf ein Kind „als Nachteilsausgleich“ die automatische Rechtschreibkorrektur nutzen.", a:2, e:"Die Rechtschreibung ist hier die geprüfte Leistung – die Anforderung in der Sache würde verändert. Möglich ist allenfalls die zurückhaltende Gewichtung (Nr. 2.3.2)."},
+   {q:"Ein Lernszenario fragt zu Beginn nach Name, Klasse und Diagnose.", a:2, e:"Nicht erforderlich, Diagnose ist ein Gesundheitsdatum (DSGVO Art. 5, 9). Den Förderschwerpunkt legt die Lehrkraft in der Anweisung fest."},
+   {q:"Der Fehlerdetektiv nennt Fehlerwort und Strategie; das Kind korrigiert selbst.", a:0, e:"Hinweis statt Lösung, Eigenaktivität, keine Bewertung durch die KI."},
+   {q:"Ein KI-Lernprogramm vergibt nach jeder Einheit eine Note, die ins Notenbuch übernommen wird.", a:2, e:"Bewertung von Lernergebnissen ist Hochrisiko-KI (KI-VO Anhang III Nr. 3); Noten bleiben bei der Lehrkraft."},
+   {q:"Schülerinnen und Schüler nutzen in einer Klassenarbeit ohne Erlaubnis einen Chatbot auf dem Handy.", a:2, e:"Unerlaubtes Hilfsmittel: Täuschungshandlung (§ 8 Abs. 6 NVO); die Lehrkraft entscheidet je nach Schwere."},
+   {q:"Ein Kind lässt sich von telli einen Sachtext in Silben gliedern, um ihn zu Hause vorzubereiten; die Lehrkraft hat das Szenario freigegeben.", a:0, e:"Barrierearme Vorbereitung ohne Personenbezug."},
+   {q:"Ein Kind nutzt im Förderband einen frei zugänglichen KI-Dienst ohne Konto und tippt dort nur Übungswörter ein.", a:1, e:"Keine personenbezogenen Daten, aber kein schulisch geprüftes Werkzeug: Besser ein telli-Szenario nutzen; Rücksprache mit Schulleitung/Datenschutz."}
+ ]}
+];
+
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+EX.forEach((ex, i) => {
+  const b = el("button", i === 0 ? "active" : "", ex.title);
+  b.onclick = () => { document.querySelectorAll("nav button").forEach(x => x.classList.remove("active")); b.classList.add("active");
+    document.querySelectorAll("section.ex").forEach(s => s.classList.remove("show")); document.getElementById(ex.id).classList.add("show"); window.scrollTo(0,0); };
+  nav.appendChild(b);
+  const sec = el("section", "ex" + (i === 0 ? " show" : "")); sec.id = ex.id;
+  sec.appendChild(el("div", "kicker", ex.kicker));
+  sec.appendChild(el("h2", "", ex.title.replace(/^\d+ · /, "")));
+  sec.appendChild(el("p", "intro", ex.intro));
+  const bar = el("div", "bar"); const sc = el("span", "score"); bar.appendChild(sc);
+  const reset = el("button", "", "Neu beginnen"); bar.appendChild(reset); sec.appendChild(bar);
+  if (ex.pupil) sec.appendChild(el("div", "pupil", ex.pupil));
+  if (ex.legend) sec.appendChild(el("div", "legend", ex.legend));
+  const list = el("div"); sec.appendChild(list);
+  main.appendChild(sec);
+  let right = 0, done = 0;
+  const upd = () => sc.textContent = `${right} von ${ex.items.length} richtig` + (done === ex.items.length ? " – fertig!" : ` · ${done} bearbeitet`);
+  function build() {
+    list.innerHTML = ""; right = 0; done = 0; upd();
+    ex.items.forEach(it => {
+      const box = el("div", "item");
+      if (ex.type === "calc") {
+        box.appendChild(el("div", "q", `${it.name}: ${it.w} Wörter in einer Minute gelesen, ${it.f} nicht korrigierte Fehler, ${it.sk} Selbstkorrektur(en)`));
+        const g = el("div", "calc");
+        const l1 = el("label", "", "WKPM"); const i1 = el("input"); i1.type = "text"; i1.inputMode = "numeric"; l1.appendChild(i1);
+        const l2 = el("label", "", "Fehlerquote in %"); const i2 = el("input"); i2.type = "text"; i2.inputMode = "decimal"; i2.placeholder = "z. B. 4,5"; l2.appendChild(i2);
+        g.appendChild(l1); g.appendChild(l2); box.appendChild(g);
+        const btn = el("button", "check", "Prüfen"); box.appendChild(btn);
+        const fb = el("div", "fb"); box.appendChild(fb);
+        let counted = false;
+        btn.onclick = () => {
+          const wk = it.w - it.f, fq = Math.round(it.f / it.w * 1000) / 10;
+          const ok1 = Number(i1.value.trim()) === wk, ok2 = Math.abs(Number(String(i2.value).replace(",", ".")) - fq) <= 0.15 && i2.value.trim() !== "";
+          const ok = ok1 && ok2;
+          fb.className = "fb show " + (ok ? "ok" : "no");
+          fb.innerHTML = (ok ? "<b>Richtig.</b> " : "<b>Noch nicht ganz.</b> ") + `WKPM = ${it.w} − ${it.f} = <b>${wk}</b>; Fehlerquote = ${it.f} : ${it.w} ≈ <b>${String(fq).replace(".", ",")} %</b>. ${it.e}`;
+          if (!counted) { counted = true; done++; if (ok) right++; upd(); }
+        };
+      } else {
+        box.appendChild(el("div", "q", it.q));
+        const opts = el("div", "opts" + (ex.type === "mc" ? " col" : ""));
+        const choices = ex.type === "mc" ? it.o : ex.cats;
+        const fb = el("div", "fb");
+        choices.forEach((c, ci) => {
+          const ob = el("button", "", c);
+          ob.onclick = () => {
+            const ans = Array.isArray(it.a) ? it.a : [it.a];
+            const ok = ans.includes(ci);
+            [...opts.children].forEach((x, xi) => { x.disabled = true; if (ans.includes(xi)) x.classList.add("right"); });
+            if (!ok) ob.classList.add("wrong");
+            fb.className = "fb show " + (ok ? "ok" : "no");
+            fb.innerHTML = (it.nr ? `<span class="nr">VwV Nr. ${it.nr}</span>` : "") + (ok ? "<b>Richtig.</b> " : "<b>Nicht ganz.</b> ") + it.e;
+            done++; if (ok) right++; upd();
+          };
+          opts.appendChild(ob);
+        });
+        box.appendChild(opts); box.appendChild(fb);
+      }
+      list.appendChild(box);
+    });
+  }
+  reset.onclick = build; build();
+});
+</script>
+</body>
+</html>
